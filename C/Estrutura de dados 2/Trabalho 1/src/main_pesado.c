@@ -156,7 +156,7 @@ int bench(const char *arquivo, int k, const char *saida) {
 /* Programa principal */
 int main(void) {
 
-    char arquivo[] = "../dados/rede_colaboracao.txt";
+    char arquivo[] = "../dados/grafo_W_1.txt";
 
     int origem = 10;
     int k = 5;

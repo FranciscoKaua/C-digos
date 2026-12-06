@@ -1,5 +1,4 @@
-#include <stdio.h>
-#include "Matriz.c"
-#include "Lista.c"
-#include "bfs.c"
-#include "main.c"
+
+#include "main_pesado.c"
+#include "Pesado.c"
+
