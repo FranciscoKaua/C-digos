@@ -1,34 +1,36 @@
 CC = gcc
-
-CFLAGS = -Wall -Wextra -Iinclude
-
+CFLAGS = -Wall -Wextra -std=c11 -Iinclude
 TARGET = programa
 
-OBJ = main.o \
+OBJ = src/main.o \
       src/Matriz.o \
       src/Lista.o \
-      src/bfs.o
-
+      src/bfs.o \
+      src/Pesado.o \
+      src/Coloracao.o
 
 $(TARGET): $(OBJ)
-	$(CC) $(OBJ) -o $(TARGET)
+	$(CC) $(CFLAGS) $(OBJ) -o $(TARGET) -lm
 
-
-main.o: main.c
-	$(CC) $(CFLAGS) -c main.c -o main.o
-
+src/main.o: src/main.c
+	$(CC) $(CFLAGS) -c src/main.c -o src/main.o
 
 src/Matriz.o: src/Matriz.c include/Matriz.h
 	$(CC) $(CFLAGS) -c src/Matriz.c -o src/Matriz.o
 
-
 src/Lista.o: src/Lista.c include/Lista.h
 	$(CC) $(CFLAGS) -c src/Lista.c -o src/Lista.o
 
-
-src/bfs.o: src/bfs.c include/bfs.h
+src/bfs.o: src/bfs.c include/bfs.h include/Matriz.h include/Lista.h
 	$(CC) $(CFLAGS) -c src/bfs.c -o src/bfs.o
 
+src/Pesado.o: src/Pesado.c include/Pesado.h
+	$(CC) $(CFLAGS) -c src/Pesado.c -o src/Pesado.o
+
+src/Coloracao.o: src/Coloracao.c include/Coloracao.h include/Lista.h
+	$(CC) $(CFLAGS) -c src/Coloracao.c -o src/Coloracao.o
 
 clean:
 	rm -f $(OBJ) $(TARGET)
+
+.PHONY: clean

@@ -1,188 +1,252 @@
-Biblioteca de Grafos em C
+# Biblioteca de Grafos em C
 
-1. Descrição do projeto
+Biblioteca desenvolvida em linguagem C para criação, leitura, representação e análise de grafos. O projeto reúne as funcionalidades desenvolvidas nas três partes do trabalho da disciplina: representações de grafos e busca em largura, grafos ponderados e caminhos mínimos com Dijkstra, e operações de coloração de vértices.
 
-Este projeto consiste no desenvolvimento de uma biblioteca em linguagem C para manipulação de grafos não direcionados.
+## 1. Objetivos
 
-A biblioteca permite carregar grafos a partir de arquivos de texto, armazenar suas informações utilizando diferentes representações e executar a Busca em Largura (BFS — Breadth-First Search).
-
-O projeto também permite analisar características dos grafos e comparar o uso de memória e o desempenho das diferentes representações.
-
-2. Objetivos
-
-- Implementar uma biblioteca reutilizável para manipulação de grafos.
-- Representar grafos por matriz de adjacência e lista de adjacência.
+- Desenvolver uma biblioteca reutilizável para manipulação de grafos.
+- Implementar diferentes representações para grafos não direcionados.
 - Ler grafos a partir de arquivos de texto.
-- Calcular o número de vértices e arestas.
-- Calcular os graus mínimo, máximo e médio dos vértices.
-- Implementar a Busca em Largura (BFS).
-- Identificar o pai e o nível de cada vértice durante a BFS.
-- Gerar arquivos com os resultados das execuções.
-- Comparar o consumo de memória e o tempo de execução das representações.
+- Calcular informações estruturais, como quantidade de vértices, arestas e graus.
+- Implementar algoritmos de busca e caminhos mínimos.
+- Comparar estratégias de representação e implementação de algoritmos.
+- Disponibilizar funções para verificar 2-coloribilidade e encontrar a menor cor disponível para um vértice.
 
-3. Tecnologias utilizadas
+## 2. Tecnologias utilizadas
 
-- Linguagem: C
-- Compilador: GCC
-- Bibliotecas: bibliotecas padrão da linguagem C.
-- Sistema de compilação: Makefile
+- Linguagem C (padrão C11).
+- GCC.
+- Make.
+- Bibliotecas padrão da linguagem C.
 
-4. Estrutura do projeto
+## 3. Estrutura do projeto
 
-TrabalhoGrafos/
-include/
-    -Matriz.h
-    -Lista.h
-    -bfs.h
-src/
-    - Matriz.c
-    -Lista.c
-    - bfs.c
-    -main.c
-dados/
-    -grafo_1.txt
-resultados/
-Makefile
-README.md
+```text
+Trabalho 1/
+├── dados/
+│   └── grafo_W_1.txt
+├── include/
+│   ├── Lista.h
+│   ├── Matriz.h
+│   ├── bfs.h
+│   ├── Pesado.h
+│   └── Coloracao.h
+├── src/
+│   ├── Lista.c
+│   ├── Matriz.c
+│   ├── bfs.c
+│   ├── Pesado.c
+│   ├── Coloracao.c
+│   ├── main.c
+│   └── main_pesado.c
+├── resultados/
+├── Makefile
+└── README.md
+```
 
-Descrição dos arquivos
+### Descrição dos principais arquivos
 
-- "grafo_matriz.h": declara as estruturas e funções da representação por matriz de adjacência.
-- "grafo_lista.h": declara as estruturas e funções da representação por lista de adjacência.
-- "bfs.h": declara as funções relacionadas à Busca em Largura.
-- "grafo_matriz.c": implementa as operações da matriz de adjacência.
-- "grafo_lista.c": implementa as operações da lista de adjacência.
-- "bfs.c": implementa a Busca em Largura para as representações utilizadas.
-- "main.c": contém o programa principal e o menu de execução.
-- "Makefile": automatiza a compilação do projeto.
-- "dados/": armazena os arquivos de entrada dos grafos.
-- "resultados/": armazena os arquivos gerados pelo programa.
+- `Lista.h` e `Lista.c`: declaração e implementação da representação por lista de adjacência.
+- `Matriz.h` e `Matriz.c`: declaração e implementação da representação por matriz de adjacência.
+- `bfs.h` e `bfs.c`: funções de busca em largura para as representações por lista e matriz.
+- `Pesado.h` e `Pesado.c`: estrutura e operações para grafos ponderados, incluindo o algoritmo de Dijkstra e benchmark.
+- `Coloracao.h` e `Coloracao.c`: funções relacionadas à 2-coloribilidade e à escolha da menor cor disponível.
+- `main.c`: programa principal utilizado com as funcionalidades de grafos não ponderados.
+- `main_pesado.c`: programa utilizado para consultas e benchmarks em grafos ponderados.
+- `Makefile`: automatiza a compilação do projeto.
+- `dados/`: contém arquivos de entrada.
+- `resultados/`: armazena resultados gerados pelas execuções.
 
-5. Representações dos grafos
+## 4. Parte 1 — Representações de grafos e busca em largura
 
-5.1. Matriz de adjacência
+A primeira parte implementa grafos não direcionados por meio de duas estruturas: matriz de adjacência e lista de adjacência.
 
-A matriz de adjacência utiliza uma matriz bidimensional para representar as conexões entre os vértices.
+### 4.1 Matriz de adjacência
 
-Uma posição da matriz indica se existe uma aresta entre dois vértices.
+A matriz de adjacência utiliza uma estrutura bidimensional em que cada posição indica a existência ou ausência de uma aresta entre dois vértices.
 
-Complexidade de espaço: O(V²).
+- Espaço: `O(V²)`.
+- Vantagem: consulta direta da existência de uma aresta.
+- Desvantagem: pode consumir muita memória em grafos grandes, especialmente quando são esparsos.
 
-Vantagem: verificar se existe uma aresta entre dois vértices é uma operação rápida.
+### 4.2 Lista de adjacência
 
-Desvantagem: o consumo de memória pode ser muito elevado em grafos com muitos vértices.
+A lista de adjacência mantém, para cada vértice, uma lista com seus vizinhos.
 
-5.2. Lista de adjacência
+- Espaço: `O(V + E)`.
+- Vantagem: costuma ser mais econômica em grafos esparsos.
+- Desvantagem: para verificar se dois vértices são adjacentes, pode ser necessário percorrer a lista de vizinhos.
 
-A lista de adjacência armazena, para cada vértice, os vértices diretamente conectados a ele.
+Nas complexidades acima, `V` representa o número de vértices e `E` o número de arestas.
 
-Complexidade de espaço: O(V + E).
+### 4.3 Leitura e informações do grafo
 
-Vantagem: geralmente consome menos memória em grafos esparsos, nos quais existem relativamente poucas arestas.
-
-Desvantagem: verificar a existência de uma aresta pode exigir percorrer a lista de um vértice.
-
-Onde:
-
-- V representa o número de vértices.
-- E representa o número de arestas.
-
-6. Formato do arquivo de entrada
-
-O arquivo de entrada deve ser um arquivo de texto contendo o número de vértices na primeira linha e as arestas nas linhas seguintes.
-
-Exemplo:
-
-10
-1 2
-1 3
-2 4
-2 5
-3 6
-3 7
-4 8
-5 8
-6 9
-7 10
-8 9
-9 10
-
-7. Funcionalidades
-
-7.1. Leitura do grafo
-
-O programa lê o arquivo de entrada e constrói o grafo utilizando a representação selecionada.
-
-7.2. Informações do grafo
-
-O programa calcula e apresenta:
+As funções de leitura constroem o grafo a partir de um arquivo de texto. Também são disponibilizadas operações para obter e salvar informações como:
 
 - Número de vértices.
 - Número de arestas.
 - Grau mínimo.
 - Grau máximo.
-- Grau médio.
+- Grau médio, calculado por `2E / V` para grafos não direcionados.
 
-O grau médio é calculado pela fórmula:
+### 4.4 Busca em largura (BFS)
 
-Grau médio = 2 × número de arestas / número de vértices
+A biblioteca implementa BFS para as representações por matriz e lista de adjacência. A partir de um vértice inicial, a busca visita os vértices por níveis e registra:
 
-7.3. Busca em Largura (BFS)
+- **Vértice:** identificador do vértice visitado.
+- **Pai:** vértice pelo qual o vértice atual foi descoberto.
+- **Nível:** distância, em quantidade de arestas, em relação à origem.
 
-A Busca em Largura percorre o grafo a partir de um vértice inicial.
+O vértice inicial tem nível zero. Vértices não alcançáveis a partir da origem permanecem com pai e nível iguais a `-1`.
 
-Durante a execução, o programa registra:
+Complexidades:
 
-- Vértice: identificador do vértice visitado.
-- Pai: vértice pelo qual ele foi descoberto na busca.
-- Nível: distância, em número de arestas, entre o vértice inicial e o vértice visitado.
+- BFS com lista de adjacência: `O(V + E)`.
+- BFS com matriz de adjacência: `O(V²)`.
 
-O vértice inicial possui nível 0 e não possui pai.
+Os resultados da busca podem ser salvos em arquivos.
 
-Quando um vértice não é alcançável a partir do vértice inicial, seu pai e seu nível permanecem como -1 na implementação apresentada.
+## 5. Parte 2 — Grafos ponderados e caminhos mínimos
 
-A complexidade da BFS é O(V²) na implementação com matriz de adjacência e O(V + E) na implementação com lista de adjacência, considerando as operações usuais dessas estruturas.
+A segunda parte acrescenta suporte a grafos não direcionados ponderados, representados por listas de adjacência. Cada aresta armazena seu vértice de destino e um peso do tipo `double`.
 
-8. Como compilar
+### 5.1 Funcionalidades
 
-É necessário ter o compilador GCC e o utilitário Make instalados.
+- Criar e liberar grafos ponderados.
+- Adicionar arestas com pesos.
+- Ler grafos ponderados a partir de arquivos.
+- Calcular distâncias mínimas a partir de um vértice de origem.
+- Armazenar os predecessores para reconstruir os caminhos mínimos.
+- Executar Dijkstra com vetor ou com heap mínimo.
+- Realizar benchmark para comparar os dois métodos.
 
-No terminal, entre na pasta principal do projeto e execute:
+### 5.2 Algoritmo de Dijkstra com vetor
 
+Nesta versão, a seleção do próximo vértice com menor distância estimada é feita por uma busca em um vetor.
+
+Complexidade aproximada: `O(V² + E)`.
+
+### 5.3 Algoritmo de Dijkstra com heap mínimo
+
+Nesta versão, um heap mínimo é utilizado para selecionar o vértice com menor distância estimada. Essa estratégia tende a ser mais eficiente em grafos esparsos.
+
+Complexidade aproximada: `O((V + E) log E)` para a estratégia implementada com heap e inserções de estimativas.
+
+### 5.4 Pesos negativos
+
+O algoritmo de Dijkstra não é adequado para grafos com arestas de peso negativo. A implementação verifica essa condição e não prossegue com o cálculo quando encontra pesos negativos.
+
+### 5.5 Benchmark
+
+A função de benchmark executa os métodos selecionados a partir de diferentes vértices de origem e registra os tempos para permitir a comparação entre Dijkstra com vetor e Dijkstra com heap mínimo. Os resultados dependem do grafo, do ambiente e das condições de execução.
+
+## 6. Parte 3 — Coloração de vértices
+
+A terceira parte acrescenta o módulo `Coloracao`, que utiliza a representação por lista de adjacência (`GrafoLista`).
+
+### 6.1 Verificação de 2-coloribilidade
+
+A função `grafo_e_2_colorivel(const GrafoLista *grafo)` verifica se é possível atribuir uma de duas cores a cada vértice, de modo que vértices ligados por uma aresta tenham cores diferentes.
+
+A implementação utiliza a equivalência entre grafos bipartidos e grafos 2-coloríveis. É realizada uma busca em largura em cada componente conexa: um vértice recebe uma cor e seus vizinhos recebem a cor oposta. Se uma aresta ligar dois vértices que receberam a mesma cor, o grafo não é 2-colorível.
+
+A função considera todas as componentes do grafo, incluindo vértices isolados.
+
+- Retorno `1`: o grafo é 2-colorível.
+- Retorno `0`: o grafo não é 2-colorível.
+
+Complexidade: `O(V + E)` em tempo e `O(V)` em espaço, utilizando lista de adjacência.
+
+### 6.2 Menor cor disponível para um vértice
+
+A função `menor_cor_disponivel(const GrafoLista *grafo, int v, const int *cores, int num_cores)` determina a menor cor positiva que pode ser atribuída ao vértice `v`, considerando as cores já atribuídas aos seus vizinhos.
+
+O vetor `cores` representa a coloração parcial:
+
+- `cores[i] == 0`: o vértice ainda não foi colorido.
+- `cores[i] > 0`: cor atribuída ao vértice.
+
+Os identificadores dos vértices recebidos pela função vão de `1` até o número de vértices do grafo. A função identifica as cores presentes nos vizinhos já coloridos e retorna a menor cor positiva que não aparece entre eles. Em caso de entrada inválida ou falha de alocação, retorna `-1`.
+
+Complexidade: `O(grau(v) + C)` em tempo e `O(C)` em espaço, em que `C` corresponde ao número de cores consideradas (`num_cores`).
+
+## 7. Formato dos arquivos de entrada
+
+### 7.1 Grafos não ponderados
+
+O formato utilizado pela primeira parte contém o número de vértices na primeira linha e, nas linhas seguintes, os pares de vértices que representam as arestas.
+
+Exemplo:
+
+```text
+5
+1 2
+1 3
+2 4
+3 5
+```
+
+### 7.2 Grafos ponderados
+
+Na entrada de grafos ponderados, a primeira linha informa a quantidade de vértices e as linhas seguintes informam as extremidades da aresta e seu peso.
+
+Exemplo ilustrativo:
+
+```text
+5
+1 2 2.5
+1 3 1.0
+2 4 3.2
+3 5 4.1
+```
+
+Os arquivos utilizados devem seguir o formato esperado pelas respectivas funções de leitura.
+
+## 8. Compilação
+
+É necessário ter GCC e Make instalados. Na pasta que contém o `Makefile`, execute:
+
+```bash
 make
+```
 
-Se a compilação for concluída corretamente, será gerado o executável "programa".
+O Makefile compila os módulos da biblioteca e gera o executável `programa`.
 
-Para remover os arquivos gerados durante a compilação, execute:
+Para remover os arquivos objeto e o executável gerados:
 
+```bash
 make clean
+```
 
-9. Como executar
+## 9. Execução
 
-Na pasta principal do projeto, execute:
+Para executar o programa principal:
 
+```bash
 ./programa
+```
 
-No Windows, dependendo do ambiente utilizado, o comando poderá ser:
+No Windows, o executável poderá ser iniciado como:
 
+```text
 programa.exe
+```
 
-Siga as opções apresentadas no menu para escolher a representação do grafo e informar o vértice inicial da BFS.
+O programa de grafos ponderados está separado em `src/main_pesado.c`. Sua compilação/execução deve considerar esse arquivo principal e o módulo `src/Pesado.c`, conforme os parâmetros e caminhos de entrada definidos no código.
 
-O arquivo de entrada utilizado pelo programa está definido no código como:
+Antes de executar, confira se os caminhos dos arquivos de entrada definidos nos programas correspondem à localização dos dados no seu ambiente.
 
-dados/grafo.txt
+## 10. Organização dos resultados
 
-Portanto, coloque o arquivo que deseja testar nesse local ou altere o caminho no código para corresponder ao arquivo desejado.
+Os arquivos gerados pelas execuções são armazenados nos diretórios de resultados do projeto. Os resultados de BFS ficam em `resultados/`, enquanto os arquivos relacionados às execuções e benchmarks de grafos ponderados ficam organizados na estrutura `src/resultados2/` quando utilizados pelo programa correspondente.
 
-10. Arquivos de resultados
+## 11. Limitações e observations
 
-Os resultados são gravados no diretório "resultados/".
+- As representações e operações descritas para as duas primeiras partes trabalham com grafos não direcionados.
+- A matriz de adjacência exige espaço `O(V²)` e pode não ser adequada para grafos muito grandes.
+- Dijkstra pressupõe pesos não negativos.
+- O desempenho dos algoritmos varia conforme o tamanho e a densidade do grafo, o hardware, o compilador e as opções de compilação.
+- As funções de coloração da terceira parte operam sobre a representação por lista de adjacência.
+- A função de coloração gulosa disponibilizada determina a menor cor possível para um vértice considerando seus vizinhos já coloridos; ela não executa, por si só, uma coloração completa de todos os vértices nem calcula o número cromático do grafo.
 
-12. Limitações
 
-- A biblioteca foi desenvolvida para grafos não direcionados.
-- A representação por matriz de adjacência pode consumir muita memória em grafos grandes.
-- O desempenho depende do tamanho e da densidade do grafo, da representação escolhida e do ambiente de execução.
-- A BFS encontra as menores distâncias em número de arestas em grafos não ponderados.
-- Vértices que não podem ser alcançados a partir da origem não possuem uma distância válida até ela.
