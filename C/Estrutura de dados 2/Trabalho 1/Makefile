@@ -30,7 +30,10 @@ src/Pesado.o: src/Pesado.c include/Pesado.h
 src/Coloracao.o: src/Coloracao.c include/Coloracao.h include/Lista.h
 	$(CC) $(CFLAGS) -c src/Coloracao.c -o src/Coloracao.o
 
-clean:
-	rm -f $(OBJ) $(TARGET)
+teste_coloracao: src/teste_coloracao.c src/Lista.c src/Coloracao.c
+	$(CC) $(CFLAGS) src/teste_coloracao.c src/Lista.c src/Coloracao.c -o teste_coloracao
 
-.PHONY: clean
+clean:
+	rm -f $(OBJ) $(TARGET) teste_coloracao
+
+.PHONY: clean teste_coloracao
